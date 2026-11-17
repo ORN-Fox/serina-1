@@ -48,3 +48,4 @@ Thumbs.db
 
 # Electron app release
 /release
+/legacy-app
