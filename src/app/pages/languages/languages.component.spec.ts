@@ -7,7 +7,7 @@ import { FormsModule } from '@angular/forms';
 import { TranslateModule } from '@ngx-translate/core';
 import { describe, beforeEach, it, expect } from 'vitest';
 
-import { LanguagesService } from 'src/app/core/services/languages/languages.service';
+import { LanguagesService } from '@core/services/languages/languages.service';
 
 import { LanguagesComponent } from './languages.component';
 

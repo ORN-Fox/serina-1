@@ -5,7 +5,7 @@ import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { TranslateModule } from '@ngx-translate/core';
 import { describe, beforeEach, it, expect } from 'vitest';
 
-import { LanguagesService } from 'src/app/core/services/languages/languages.service';
+import { LanguagesService } from '@core/services/languages/languages.service';
 
 import { SettingsComponent } from './settings.component';
 
