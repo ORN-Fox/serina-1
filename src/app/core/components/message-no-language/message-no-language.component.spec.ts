@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { TranslateModule } from '@ngx-translate/core';
+import { describe, beforeEach, it, expect } from 'vitest';
 
 import { MessageNoLanguageComponent } from './message-no-language.component';
 

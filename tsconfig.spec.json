@@ -4,9 +4,10 @@
   "compilerOptions": {
     "outDir": "./out-tsc/spec",
     "types": [
-      "vitest/globals"
+      "vitest/globals",
+      "jasmine"
     ],
-    "rootDir": "./src/app"
+    "rootDir": "./src"
   },
   "include": [
     "src/**/*.spec.ts",

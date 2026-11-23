@@ -4,6 +4,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { RouterTestingModule } from '@angular/router/testing';
 import { TranslateModule } from '@ngx-translate/core';
+import { describe, beforeEach, afterEach, it, expect } from 'vitest';
 
 import { LanguagesService } from 'src/app/core/services/languages/languages.service';
 

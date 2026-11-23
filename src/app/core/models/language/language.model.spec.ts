@@ -1,3 +1,5 @@
+import { describe, it, expect } from 'vitest';
+
 import { Language } from './language.model';
 
 describe('Language', () => {

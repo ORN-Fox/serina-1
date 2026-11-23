@@ -1,3 +1,5 @@
+import { describe, it, expect } from 'vitest';
+
 import { Shortcut } from "./shortcut.model";
 
 describe('Shortcut', () => {
