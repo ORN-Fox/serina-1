@@ -29,6 +29,7 @@ export class Settings {
   selectedDisplayFormat: string;
   openedLanguages: string[];
   openedLevels: string[];
+  lastEditedLanguages: string[];
 
   constructor(
     customTranslationsPathEnabled: boolean = false,
@@ -39,7 +40,8 @@ export class Settings {
     theme: string = SettingAppTheme.PurpleGreen,
     selectedDisplayFormat: string = SettingLanguageDisplayFormat.Card,
     openedLanguages: string[] = [],
-    openedLevels: string[] = []
+    openedLevels: string[] = [],
+    lastEditedLanguages: string[] = []
   ) {
     this.customTranslationsPathEnabled = customTranslationsPathEnabled;
     this.customTranslationsPath = customTranslationsPath;
@@ -50,6 +52,7 @@ export class Settings {
     this.selectedDisplayFormat = selectedDisplayFormat;
     this.openedLanguages = openedLanguages;
     this.openedLevels = openedLevels;
+    this.lastEditedLanguages = lastEditedLanguages;
   }
 
   // Language display format related
