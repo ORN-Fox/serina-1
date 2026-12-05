@@ -8,6 +8,7 @@ import MousetrapBindGlobal from 'mousetrap/plugins/global-bind/mousetrap-global-
 
 import { BreadcrumbService } from '@core/services/breadcrumb/breadcrumb.service';
 import { LanguagesService } from '@core/services/languages/languages.service';
+import { SettingsService } from '@core/services/settings/settings.service';
 
 import { BreadcrumbLevel } from '@core/models/breadcrumb-level/breadcrumb-level.model';
 
@@ -28,7 +29,9 @@ export class MenuToolbarComponent {
   readonly activatedRoute = inject(ActivatedRoute);
   readonly breadcrumbService = inject(BreadcrumbService);
   readonly languagesService = inject(LanguagesService);
+  readonly settingsService = inject(SettingsService);
   readonly router = inject(Router);
+  readonly rootBreadcrumbHref = BreadcrumbService.ROOT_BREADCRUMB_LEVEL;
 
   @Input() sideMenu: MatDrawer;
 
@@ -51,6 +54,17 @@ export class MenuToolbarComponent {
     this.router.events
       .pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((route: any) => {
+        const url = route.urlAfterRedirects.split(/[?#]/, 1)[0];
+        if (url === '/languages') {
+          const settings = this.settingsService.getSettings();
+          this.languagesService.clear();
+          if (!settings.keepLanguagesEdit) {
+            settings.openedLanguages = [];
+            settings.openedLevels = [];
+            settings.lastEditedLanguages = [];
+          }
+          this.settingsService.setSettings(settings);
+        }
         this.breadcrumbs = this.breadcrumbService.createBreadcrumbs(this.activatedRoute.root, route.url);
       });
   }
@@ -62,6 +76,9 @@ export class MenuToolbarComponent {
   goToLevel(level: BreadcrumbLevel) {
     this.languagesService.removeLevelAfterTargetLevel(level);
     this.breadcrumbService.removeBreadcrumbLevelAfterTargetBreadcrumbLevel(level);
+    const settings = this.settingsService.getSettings();
+    settings.openedLevels = this.languagesService.getLevels();
+    this.settingsService.setSettings(settings);
     // navigation is start with breadcrumb broadcast event in translations-level page
   }
 
