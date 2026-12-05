@@ -79,7 +79,10 @@ export class DataAccessorService {
     return this.httpClient.post<void>(`${environment.endPointApi}/translation/update`, {
       languages: languages,
       levels: levels,
-      translation: translation
+      translation: {
+        ...translation,
+        originalKey: translation.savedKey
+      }
     });
   }
 
