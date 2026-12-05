@@ -84,40 +84,17 @@ export class LanguagesService {
   }
 
   removeLevelAfterTargetLevel(breadcrumbLevel: BreadcrumbLevel) {
-    if (!breadcrumbLevel) {
+    if (!breadcrumbLevel?.href) {
       return;
     }
 
-    // If a breadcrumb-like object with a href was passed, derive levels from the href
-    if (breadcrumbLevel.href && typeof breadcrumbLevel.href === 'string') {
-      const href = breadcrumbLevel.href.startsWith('/') ? breadcrumbLevel.href : `/${breadcrumbLevel.href}`;
-      // Split and remove empty segments: e.g. '/language/group/sub' -> ['language','group','sub']
-      const parts = href.split('/').filter(part => part.length > 0);
-
-      if (parts.length === 0) {
-        this.levels = [];
-        return;
-      }
-
-      // First element is the root (expected 'language'), keep it as '/language'
-      const pageLevel = parts[0];
-      const newLevels: string[] = [];
-      newLevels.push(`/${pageLevel}`);
-
-      // Append any sub-levels after the root
-      if (parts.length > 1) {
-        newLevels.push(...parts.slice(1));
-      }
-
-      this.levels = newLevels;
+    const [path] = breadcrumbLevel.href.split(/[?#]/, 1);
+    const parts = path.split('/').filter(Boolean);
+    if (parts[0] !== BreadcrumbService.ROOT_BREADCRUMB_LEVEL.slice(1)) {
       return;
     }
 
-    // If a simple string level was passed, trim the levels array to that index
-    const levelIndex = this.levels.indexOf(breadcrumbLevel as any);
-    if (levelIndex !== -1) {
-      this.levels = this.levels.slice(0, levelIndex + 1);
-    }
+    this.levels = [BreadcrumbService.ROOT_BREADCRUMB_LEVEL, ...parts.slice(1)];
   }
 
   clear() {
