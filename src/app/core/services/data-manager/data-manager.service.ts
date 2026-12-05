@@ -2,6 +2,9 @@ import { Injectable } from '@angular/core';
 import { isObject } from 'lodash';
 
 import { ItemType } from '@core/enums/itemType.enum';
+import { MutationAction } from '@core/enums/mutationAction.enum';
+
+import type { Translation } from '@core/models/translation/translation.model';
 
 import { BreadcrumbService } from '../breadcrumb/breadcrumb.service';
 
@@ -35,29 +38,39 @@ export class DataManagerService {
     return itemFind;
   }
 
-  public static getItem(list: any, levels: string[]): any {
-    if (levels.length == 1 && levels[0] == BreadcrumbService.ROOT_BREADCRUMB_LEVEL) {
-      return list;
+  public static getItem(list: any, levels: string[]): Record<string, any> | undefined {
+    return DataManagerService.getOrCreateItem(list, levels);
+  }
+
+  public static getOrCreateItem(list: any, levels: string[], createMissingLevels: boolean = false): Record<string, any> | undefined {
+    if (!isObject(list)) {
+      return undefined;
     }
-    let levelIndex = 1;
-    return DataManagerService.getItemRecursive(list, levels, levelIndex);
-  }
 
-  public static removeItem(list: any, item: any): any {
-    return list.filter((element: any) => element !== item);
-  }
+    let content: Record<string, any> = list;
+    const subLevels = levels[0] === BreadcrumbService.ROOT_BREADCRUMB_LEVEL ? levels.slice(1) : levels;
 
-  private static getItemRecursive(list: any, levels: string[], levelIndex: number): any {
-    for (const [key, value] of Object.entries(list)) {
-      if (isObject(value)) {
-        if (levels[levelIndex] == key) {
-          if ((levels.length - 1) == levelIndex) {
-            return value;
-          } else {
-            levelIndex++;
-            return DataManagerService.getItemRecursive(value, levels, levelIndex);
-          }
+    for (const level of subLevels) {
+      if (!isObject(content[level])) {
+        if (createMissingLevels) {
+          content[level] = this.createGroup();
         }
+        return undefined;
+      }
+      content = content[level];
+    }
+
+    return content;
+  }
+
+  private static createGroup(): Object {
+    return {};
+  }
+
+  private static isSameKey(firstKey: string, secondKey: string): boolean {
+    return firstKey === secondKey;
+  }
+
   public static applyTranslationChange(
     languageContent: Record<string, any>,
     levels: string[],
@@ -82,8 +95,32 @@ export class DataManagerService {
     content[translation.key] = translation.values[valueIndex] ?? '';
   }
 
+  public static applyGroupChange(
+    languageContent: Record<string, any>,
+    levels: string[],
+    action: MutationAction,
+    groupName: string,
+    originalGroupName?: string
+  ) {
+    const content = DataManagerService.getOrCreateItem(languageContent, levels, action === MutationAction.Create);
+    if (!content) {
+      return;
+    }
+
+    if (action === MutationAction.Create) {
+      content[groupName] = this.createGroup();
+    } else if (action === MutationAction.Delete) {
+      delete content[groupName];
+    } else if (action === MutationAction.Update && originalGroupName && !this.isSameKey(originalGroupName, groupName)) {
+      if (Object.prototype.hasOwnProperty.call(content, originalGroupName)) {
+        content[groupName] = content[originalGroupName];
+        delete content[originalGroupName];
       }
     }
+  }
+
+  public static removeItem(list: any, item: any): any {
+    return list.filter((element: any) => element !== item);
   }
 
 }

@@ -1,8 +1,12 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, beforeEach, it, expect } from 'vitest';
 
-import { DataManagerService } from './data-manager.service';
 import { ItemType } from '../../enums/itemType.enum';
+import { MutationAction } from '../../enums/mutationAction.enum';
+
+import { Translation } from '../../models/translation/translation.model';
+
+import { DataManagerService } from './data-manager.service';
 
 describe('DataManagerService', () => {
   let service: DataManagerService;
@@ -20,7 +24,7 @@ describe('DataManagerService', () => {
 
     describe('group', function () {
       it('"test" in list to contain group find', function () {
-        let list = ['alpha', 'beta', 'test', 'omega']
+        let list = [{ key: 'alpha' }, { key: 'beta' }, { key: 'test' }, { key: 'omega' }]
         let result = DataManagerService.findItem(list, 'test', ItemType.Group)
 
         expect(result).toEqual(true)
@@ -28,7 +32,7 @@ describe('DataManagerService', () => {
       })
 
       it('"test" in list to not contain group find', function () {
-        let list = ['alpha', 'beta', 'gamma', 'omega']
+        let list = [{ key: 'alpha' }, { key: 'beta' }, { key: 'gamma' }, { key: 'omega' }]
         let result = DataManagerService.findItem(list, 'test', ItemType.Group)
 
         expect(result).toEqual(false)
@@ -95,6 +99,57 @@ describe('DataManagerService', () => {
       expect(listResult).toEqual(list)
       expect(listResult).not.toEqual(['fr', 'en', 'es'])
     })
+  });
+
+  describe('getItem()', () => {
+    it('returns undefined when a cached nested level is missing', () => {
+      expect(DataManagerService.getItem({ account: {} }, ['/language', 'missing', 'profile'])).toBeUndefined();
+    });
+
+    it('returns the requested nested object and creates missing levels on demand', () => {
+      const content: Record<string, any> = { account: { profile: { name: 'Name' } } };
+
+      expect(DataManagerService.getItem(content, ['/language', 'account', 'profile'])).toBe(content['account'].profile);
+
+      const created = DataManagerService.getOrCreateItem(content, ['/language', 'account', 'settings'], true);
+      expect(created).toEqual({});
+      expect(content['account'].settings).toBe(created);
+      expect(DataManagerService.getOrCreateItem(content, ['/language', 'missing'], false)).toBeUndefined();
+    });
+  });
+
+  describe('applyTranslationChange()', () => {
+    it('applies create, rename, and delete changes to a nested language cache', () => {
+      const content: Record<string, any> = { account: { oldKey: 'Old' } };
+      const translation = new Translation('newKey', ['New', 'Nouveau'], true);
+
+      DataManagerService.applyTranslationChange(content, ['/language', 'account'], MutationAction.Create, translation, 0);
+      expect(content['account'].newKey).toBe('New');
+
+      DataManagerService.applyTranslationChange(content, ['/language', 'account'], MutationAction.Update, translation, 1, 'oldKey');
+      expect(content['account'].oldKey).toBeUndefined();
+      expect(content['account'].newKey).toBe('Nouveau');
+
+      DataManagerService.applyTranslationChange(content, ['/language', 'account'], MutationAction.Delete, translation, 0);
+      expect(content['account'].newKey).toBeUndefined();
+    });
+  });
+
+  describe('applyGroupChange()', () => {
+    it('applies create, rename, and delete changes while preserving nested data', () => {
+      const details = { title: 'Title' };
+      const content: Record<string, any> = { account: { profile: details } };
+
+      DataManagerService.applyGroupChange(content, ['/language', 'account'], MutationAction.Create, 'settings');
+      expect(content['account'].settings).toEqual({});
+
+      DataManagerService.applyGroupChange(content, ['/language', 'account'], MutationAction.Update, 'user', 'profile');
+      expect(content['account'].profile).toBeUndefined();
+      expect(content['account'].user).toBe(details);
+
+      DataManagerService.applyGroupChange(content, ['/language', 'account'], MutationAction.Delete, 'user');
+      expect(content['account'].user).toBeUndefined();
+    });
   });
 
 });
