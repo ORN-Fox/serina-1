@@ -1,7 +1,13 @@
 <div class="translations-level">
-    <!-- <div flex-xs flex-gt-xs="25" flex-gt-lg="15" flex-lg="15" layout="column">
-        <app-swap></app-swap>
-    </div> -->
+    <div class="swap-languages-container">
+        <app-swap-languages
+          [languageCode]="language.code"
+          [secondLanguageCode]="secondLanguage ? secondLanguage.code : ''"
+          [disabledSwap]="shouldDisableSwap || !languageJson"
+          (swapLanguagesEvent)="onSwapLanguages()"
+          (confirmSecondLanguageEvent)="onConfirmSecondLanguage($event)"
+        ></app-swap-languages>
+    </div>
 
     <div class="translations-groups-container">
         <app-translations-groups

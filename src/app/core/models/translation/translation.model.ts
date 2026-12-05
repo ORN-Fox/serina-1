@@ -36,15 +36,22 @@ export class Translation {
     }
 
     handleKeyUpdate(key: string) {
-        this.modified = key !== this.savedKey;
+        this.key = key;
+        this.modified = this.hasChanges();
     }
 
     handleValueUpdate(valueIndex: number, value: string) {
-        this.modified = value !== this.savedValues[valueIndex];
+        this.values[valueIndex] = value;
+        this.modified = this.hasChanges();
     }
 
     applySave() {
         this.save = true;
+        this.modified = false;
+        this.setSavedValues();
+    }
+
+    resetSavedValues() {
         this.modified = false;
         this.setSavedValues();
     }
@@ -58,11 +65,17 @@ export class Translation {
     }
 
     shouldDisableSaveAction(): boolean {
-        return !this.key || this.values.length == 0;
+        return !this.isValid();
     }
 
     shouldDisabledDuplicateGeneralPluralMoveActions(): boolean {
         return !this.save || this.modified;
+    }
+
+    private hasChanges(): boolean {
+        return this.key !== this.savedKey
+            || this.values.length !== this.savedValues.length
+            || this.values.some((value, index) => value !== this.savedValues[index]);
     }
 
     private setSavedValues() {

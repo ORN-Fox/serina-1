@@ -1,4 +1,4 @@
-import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, Input, Output, EventEmitter, ChangeDetectionStrategy, OnChanges, OnInit, SimpleChanges, inject } from '@angular/core';
 import { MatSelectChange } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
@@ -12,7 +12,7 @@ import { DataAccessorService } from '@core/services/data-accessor/data-accessor.
   changeDetection: ChangeDetectionStrategy.Eager,
   standalone: false
 })
-export class SwapLanguagesComponent {
+export class SwapLanguagesComponent implements OnInit, OnChanges {
 
   readonly dataAccessorService = inject(DataAccessorService);
   readonly snackBarService = inject(MatSnackBar);
@@ -27,19 +27,26 @@ export class SwapLanguagesComponent {
   
   selectedSecondLanguageCode: string = '';
   languagesForSwap: { code: string }[] = [];
+  private availableLanguages: { code: string }[] = [];
   
-  constructor() {
+  ngOnInit() {
     this.getLanguages();
+  }
+
+  ngOnChanges(changes: SimpleChanges) {
+    if (changes['secondLanguageCode']) {
+      this.selectedSecondLanguageCode = this.secondLanguageCode;
+    }
+    if (changes['languageCode']) {
+      this.updateLanguagesForSwap();
+    }
   }
 
   getLanguages() {
     this.dataAccessorService.getLanguages().subscribe({
       next: (languagesJson) => {
-        languagesJson.forEach((languageJson) => {
-          if (languageJson.code !== this.languageCode) {
-            this.languagesForSwap.push({ code: languageJson.code });
-          }
-        });
+        this.availableLanguages = languagesJson.map(language => ({ code: language.code }));
+        this.updateLanguagesForSwap();
       },
       error: (response) => {
         this.languagesForSwap = [];
@@ -53,11 +60,24 @@ export class SwapLanguagesComponent {
     this.selectedSecondLanguageCode = event.value;
   }
 
+  canConfirmSecondLanguage(): boolean {
+    return !this.disabledSwap
+      && (this.selectedSecondLanguageCode !== '' || this.secondLanguageCode !== '');
+  }
+
+  canSwapLanguages(): boolean {
+    return !this.disabledSwap && this.secondLanguageCode !== '';
+  }
+
   swapLanguages() {
     this.swapLanguagesEvent.emit();
   }
 
   confirmSecondLanguage() {
     this.confirmSecondLanguageEvent.emit({ languageCode: this.selectedSecondLanguageCode });
+  }
+
+  private updateLanguagesForSwap() {
+    this.languagesForSwap = this.availableLanguages.filter(language => language.code !== this.languageCode);
   }
 }

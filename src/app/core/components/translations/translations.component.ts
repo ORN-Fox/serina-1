@@ -1,4 +1,4 @@
-import { Component, Input, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { TranslateService } from '@ngx-translate/core';
@@ -9,6 +9,7 @@ import { DataManagerService } from '@core/services/data-manager/data-manager.ser
 import { LanguagesService } from '@core/services/languages/languages.service';
 
 import { ItemType } from '@core/enums/itemType.enum';
+import { MutationAction } from '@core/enums/mutationAction.enum';
 
 import { Translation } from '@core/models/translation/translation.model';
 
@@ -32,6 +33,8 @@ export class TranslationsComponent implements OnInit {
   @Input() languages: string[];
   @Input() translations: Translation[];
 
+  @Output() translationChanged = new EventEmitter<{ action: MutationAction; translation: Translation; previousKey?: string; }>();
+
   originalTranslations: Translation[];
 
   constructor() { }
@@ -53,16 +56,20 @@ export class TranslationsComponent implements OnInit {
   }
 
   moveTranslation(translation: Translation) {
+    // Bug in release 0.4.1
     console.log('TODO - move translation', translation);
   }
 
   saveTranslation(translation: Translation) {
+    translation.values = this.languages.map((_, index) => translation.values[index] ?? '');
+
     if (!translation.save) {
       if (translation.isValid() && !DataManagerService.findItem(this.translations, translation.key, ItemType.Translation)) {
         this.dataAccessor.createTranslation(this.languages, this.languagesService.getLevelsConcatened(), translation).subscribe({
           next: () => {
             translation.applySave();
             this.originalTranslations = cloneDeep(this.translations);
+            this.translationChanged.emit({ action: MutationAction.Create, translation });
             this.snackBarService.open(this.translateService.instant('commons.toast.addTranslation.success', { translation: translation.key }), undefined, { panelClass: 'app-notification-success' });
           },
           error: (error) => {
@@ -74,10 +81,12 @@ export class TranslationsComponent implements OnInit {
         this.snackBarService.open(this.translateService.instant('commons.toast.addTranslation.translationExist', { translation: translation.key }), undefined, { panelClass: 'app-notification-warning' });
       }
     } else {
+      const previousKey = translation.savedKey;
       this.dataAccessor.updateTranslation(this.languages, this.languagesService.getLevelsConcatened(), translation).subscribe({
         next: () => {
           translation.applySave();
           this.originalTranslations = cloneDeep(this.translations);
+          this.translationChanged.emit({ action: MutationAction.Update, translation, previousKey });
           this.snackBarService.open(this.translateService.instant('commons.toast.majTranslation.success', { translation: translation.key }), undefined, { panelClass: 'app-notification-success' });
         },
         error: (error) => {
@@ -90,14 +99,15 @@ export class TranslationsComponent implements OnInit {
 
   deleteTranslation(translation: Translation) {
     if (!translation.save) {
-      this.translations = DataManagerService.removeItem(this.translations, translation);
+      this.removeTranslationFromList(translation);
     } else {
       this.dialog.open(ConfirmDialogComponent).afterClosed().subscribe((action: number) => {
         if (action == ConfirmDialogActionEnum.Validate) {
           this.dataAccessor.deleteTranslation(this.languages, this.languagesService.getLevelsConcatened(), translation).subscribe({
             next: () => {
-              this.translations = DataManagerService.removeItem(this.translations, translation);
+              this.removeTranslationFromList(translation);
               this.originalTranslations = cloneDeep(this.translations);
+              this.translationChanged.emit({ action: MutationAction.Delete, translation });
               this.snackBarService.open(this.translateService.instant('commons.toast.deleteTranslation.success', { translation: translation.key }), undefined, { panelClass: 'app-notification-success' });
             },
             error: (error) => {
@@ -130,6 +140,13 @@ export class TranslationsComponent implements OnInit {
 
   onDeleteTranslation(event: { translation: Translation; }) {
     this.deleteTranslation(event.translation);
+  }
+
+  private removeTranslationFromList(translation: Translation) {
+    const index = this.translations.indexOf(translation);
+    if (index !== -1) {
+      this.translations.splice(index, 1);
+    }
   }
 
 }

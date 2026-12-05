@@ -7,14 +7,14 @@
         </mat-form-field>
         
         <div class="swap-button-container">
-            <button mat-icon-button color="primary" [disabled]="disabledSwap" (click)="swapLanguages()" matTooltip="{{ 'pages.translationLevel.swap.switchLanguages' | translate}}" matTooltipPosition="below">
+            <button mat-icon-button color="primary" [disabled]="!canSwapLanguages()" (click)="swapLanguages()" matTooltip="{{ 'pages.translationLevel.swap.switchLanguages' | translate}}" matTooltipPosition="below">
                 <mat-icon>compare_arrows</mat-icon>
             </button>
         </div>
 
         <mat-form-field appearance="fill" class="language-selector">
             <mat-label>{{ "pages.translationLevel.swap.secondLanguage" | translate}}</mat-label>
-            <mat-select [value]="secondLanguageCode" [disabled]="disabledSwap" (selectionChange)="onSecondLanguageCodeChange($event)">
+            <mat-select [value]="selectedSecondLanguageCode" [disabled]="disabledSwap" (selectionChange)="onSecondLanguageCodeChange($event)">
                 @for (language of languagesForSwap; track language) {
                     <mat-option [value]="language.code">{{ language.code }}</mat-option>
                 }
@@ -25,7 +25,7 @@
     </div>
 
     <div class="validation-button-container">
-        <button mat-raised-button color="primary" [disabled]="disabledSwap" (click)="confirmSecondLanguage()">
+        <button mat-raised-button color="primary" [disabled]="!canConfirmSecondLanguage()" (click)="confirmSecondLanguage()">
             <mat-icon>done</mat-icon>
             {{ "commons.actions.validate" | translate}}
         </button>
