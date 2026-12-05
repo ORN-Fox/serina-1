@@ -8,6 +8,7 @@ import { DataManagerService } from '@core/services/data-manager/data-manager.ser
 import { LanguagesService } from '@core/services/languages/languages.service';
 
 import { ItemType } from '@core/enums/itemType.enum';
+import { MutationAction } from '@core/enums/mutationAction.enum';
 
 import { Translation } from '@core/models/translation/translation.model';
 import { TranslationsGroup } from '@core/models/translations-group/translations-group.model';
@@ -36,6 +37,7 @@ export class TranslationsGroupsComponent {
   @Input() translationsGroups: TranslationsGroup[];
 
   @Output() TranslationsGroupsComponentDidOpenGroupEvent: EventEmitter<{ groupName: string }> = new EventEmitter();
+  @Output() groupChanged = new EventEmitter<{ action: MutationAction; groupName: string; originalGroupName?: string; }>();
 
   constructor() {
 
@@ -59,6 +61,7 @@ export class TranslationsGroupsComponent {
           this.dataAccessor.createGroup(groupName, this.languages, this.languagesService.getLevelsConcatened()).subscribe({
             next: () => {
               this.translationsGroups.push(new TranslationsGroup(groupName));
+              this.groupChanged.emit({ action: MutationAction.Create, groupName });
               this.snackBarService.open(this.translateService.instant('commons.toast.addGroup.success', { groupName: groupName }), undefined, { panelClass: 'app-notification-success' });
             },
             error: (response) => {
@@ -92,6 +95,7 @@ export class TranslationsGroupsComponent {
                 this.translationsGroups[index].key = groupName;
               }
             });
+            this.groupChanged.emit({ action: MutationAction.Update, groupName, originalGroupName });
           },
           error: (error) => {
             this.snackBarService.open(this.translateService.instant('commons.toast.majGroup.fail', { groupName: groupName }), undefined, { panelClass: 'app-notification-error' });
@@ -109,7 +113,11 @@ export class TranslationsGroupsComponent {
       if (action == ConfirmDialogActionEnum.Validate) {
         this.dataAccessor.deleteGroup(groupName, this.languages, this.languagesService.getLevelsConcatened()).subscribe({
           next: () => {
-            this.translationsGroups = DataManagerService.removeItem(this.translationsGroups, groupName);
+            const groupIndex = this.translationsGroups.findIndex(group => group.key === groupName);
+            if (groupIndex !== -1) {
+              this.translationsGroups.splice(groupIndex, 1);
+            }
+            this.groupChanged.emit({ action: MutationAction.Delete, groupName });
             this.snackBarService.open(this.translateService.instant('commons.toast.deleteGroup.success', { groupName: groupName }), undefined, { panelClass: 'app-notification-success' });
           },
           error: (error) => {
