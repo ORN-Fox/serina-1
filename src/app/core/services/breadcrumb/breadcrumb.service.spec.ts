@@ -19,4 +19,13 @@ describe('BreadcrumbService', () => {
   it('should be created', () => {
     expect(service).toBeTruthy();
   });
+
+  it('updates the root language label without changing its route on add secondary language', () => {
+    service.addBreadcrumbLevel('en-US', '/language');
+
+    service.updateBreadcrumbLabel('/language', 'en-US / fr-FR');
+
+    expect(service.getBreadcrumbs()[0].label).toBe('en-US / fr-FR');
+    expect(service.getBreadcrumbs()[0].href).toBe('/language');
+  });
 });

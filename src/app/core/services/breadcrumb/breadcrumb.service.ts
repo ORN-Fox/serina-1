@@ -12,7 +12,7 @@ export class BreadcrumbService {
   static readonly ROUTE_DATA_BREADCRUMB = 'breadcrumb';
   static readonly ROOT_BREADCRUMB_LEVEL = '/language';
 
-  private breadcrumbsSubject = new BehaviorSubject<any>(null);
+  private breadcrumbsSubject = new BehaviorSubject<BreadcrumbLevel[]>([]);
   public breadcrumbs$ = this.breadcrumbsSubject.asObservable();
 
   get breadcrumbsValue(): BreadcrumbLevel[] {
@@ -31,10 +31,19 @@ export class BreadcrumbService {
     return this.breadcrumbsValue ?? [];
   }
 
-  addBreadcrumbLevel(label: string, href: string) {
-    let breadcrumbs = this.getBreadcrumbs();
-    breadcrumbs.push(new BreadcrumbLevel(label, href));
+  setBreadcrumbs(breadcrumbs: BreadcrumbLevel[]) {
     this.breadcrumbsSubject.next(breadcrumbs);
+  }
+
+  addBreadcrumbLevel(label: string, href: string) {
+    this.setBreadcrumbs([...this.getBreadcrumbs(), new BreadcrumbLevel(label, href)]);
+  }
+
+  updateBreadcrumbLabel(href: string, label: string) {
+    const breadcrumbs = this.getBreadcrumbs().map(breadcrumb =>
+      breadcrumb.href === href ? new BreadcrumbLevel(label, breadcrumb.href) : breadcrumb
+    );
+    this.setBreadcrumbs(breadcrumbs);
   }
 
   removeBreadcrumbLevelAfterTargetBreadcrumbLevel(level: BreadcrumbLevel) {
@@ -49,24 +58,23 @@ export class BreadcrumbService {
     }
 
     const newBreadcrumbs = breadcrumbs.slice(0, targetIndex + 1);
-    this.breadcrumbsSubject.next(newBreadcrumbs);
+    this.setBreadcrumbs(newBreadcrumbs);
   }
 
   createBreadcrumbs(currentRoute: ActivatedRoute, url: string = ''): BreadcrumbLevel[] {
     const childrens: ActivatedRoute[] = currentRoute.children;
 
     if (url !== BreadcrumbService.ROOT_BREADCRUMB_LEVEL && childrens.length > 0) {
-      this.initBreadcrumb();
-      this.addBreadcrumbLevel(childrens[0].snapshot.data[BreadcrumbService.ROUTE_DATA_BREADCRUMB], url);
+      this.setBreadcrumbs([
+        new BreadcrumbLevel(childrens[0].snapshot.data[BreadcrumbService.ROUTE_DATA_BREADCRUMB], url)
+      ]);
     }
 
     return this.getBreadcrumbs();
   }
 
   removeLastBreadcrumbLevel() {
-    let breadcrumbs = this.getBreadcrumbs();
-    breadcrumbs.pop();
-    this.breadcrumbsSubject.next(breadcrumbs);
+    this.setBreadcrumbs(this.getBreadcrumbs().slice(0, -1));
   }
 
 }
