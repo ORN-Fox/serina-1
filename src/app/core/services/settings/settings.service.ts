@@ -38,10 +38,14 @@ export class SettingsService {
         storedSettings.theme,
         storedSettings.selectedDisplayFormat,
         storedSettings.openedLanguages,
-        storedSettings.openedLevels
+        storedSettings.openedLevels,
+        storedSettings.lastEditedLanguages ?? []
       );
 
-      this.languagesService.addLanguages(this.settings.openedLanguages);
+      const languagesToRestore = this.settings.keepLanguagesEdit && this.settings.lastEditedLanguages.length > 0
+        ? this.settings.lastEditedLanguages
+        : this.settings.openedLanguages;
+      this.languagesService.addLanguages(languagesToRestore);
       this.languagesService.addLevels(this.settings.openedLevels);
 
       let customTranslationsPath = this.settings.customTranslationsPathEnabled && this.settings.customTranslationsPath ? this.settings.customTranslationsPath : '-1'

@@ -30,6 +30,10 @@ export class LanguagesService {
     }
   }
 
+  setLanguages(codes: string[]) {
+    this.languages = cloneDeep(codes);
+  }
+
   addLanguage(code: string) {
     if (code && this.languages.indexOf(code) == -1) {
       this.languages.push(code);
@@ -47,8 +51,10 @@ export class LanguagesService {
   }
 
   getLevelsConcatened(): string | null {
-    if (this.levels.length > 0) {
-      return this.levels.join('.');
+    const levels = cloneDeep(this.levels);
+    levels.shift(); // Remove root level
+    if (levels.length > 0) {
+      return levels.join('/');
     }
     return null;
   }
@@ -67,8 +73,12 @@ export class LanguagesService {
 
   addLevels(levels: string[]) {
     if (this.levels.length == 0) {
-      this.levels = levels;
+      this.levels = cloneDeep(levels);
     }
+  }
+
+  clearLevels() {
+    this.levels = [];
   }
 
   getLastLevel(): string {
