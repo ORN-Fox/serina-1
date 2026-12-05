@@ -58,6 +58,30 @@ export class DataManagerService {
             return DataManagerService.getItemRecursive(value, levels, levelIndex);
           }
         }
+  public static applyTranslationChange(
+    languageContent: Record<string, any>,
+    levels: string[],
+    action: MutationAction,
+    translation: Translation,
+    valueIndex: number,
+    previousKey?: string
+  ) {
+    const content = DataManagerService.getOrCreateItem(languageContent, levels, action === MutationAction.Create);
+    if (!content) {
+      return;
+    }
+
+    if (action === MutationAction.Delete) {
+      delete content[translation.key];
+      return;
+    }
+
+    if (action === MutationAction.Update && previousKey && !this.isSameKey(previousKey, translation.key)) {
+      delete content[previousKey];
+    }
+    content[translation.key] = translation.values[valueIndex] ?? '';
+  }
+
       }
     }
   }

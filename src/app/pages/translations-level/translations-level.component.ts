@@ -160,6 +160,48 @@ export class TransaltionsLevelComponent implements OnDestroy {
 
       this.getListGroupsAndTranslations(this.contentSource, this.languagesService.getLevels());
     }
+  onTranslationChanged(event: {
+    action: MutationAction;
+    translation: Translation;
+    previousKey?: string;
+  }) {
+    this.languages.forEach((languageCode, index) => {
+      const languageContent = this.getLanguageContent(languageCode);
+      if (!languageContent) {
+        return;
+      }
+
+      DataManagerService.applyTranslationChange(
+        languageContent,
+        this.levels,
+        event.action,
+        event.translation,
+        index,
+        event.previousKey
+      );
+    });
+  }
+
+  onGroupChanged(event: {
+    action: MutationAction;
+    groupName: string;
+    originalGroupName?: string;
+  }) {
+    this.languages.forEach((languageCode) => {
+      const languageContent = this.getLanguageContent(languageCode);
+      if (!languageContent) {
+        return;
+      }
+
+      DataManagerService.applyGroupChange(
+        languageContent,
+        this.levels,
+        event.action,
+        event.groupName,
+        event.originalGroupName
+      );
+    });
+  }
   }
 
 }

@@ -9,6 +9,7 @@
             [translations]="translations"
             [translationsGroups]="translationsGroups"
             (TranslationsGroupsComponentDidOpenGroupEvent)="onOpenTranslationGroup($event)"
+            (groupChanged)="onGroupChanged($event)"
         ></app-translations-groups>
     </div>
 
@@ -16,6 +17,7 @@
         <app-translations
             [languages]="languages"
             [translations]="translations"
+            (translationChanged)="onTranslationChanged($event)"
         ></app-translations>
     </div>
 </div>
