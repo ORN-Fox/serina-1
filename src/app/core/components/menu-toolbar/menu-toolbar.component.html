@@ -8,7 +8,7 @@
       @if (first) {
         @if (breadcrumbLevel.href === rootBreadcrumbHref) {
           <a (click)="goToLevel(breadcrumbLevel)">
-            <span>{{breadcrumbLevel.label | translate}}</span>
+            <span>{{breadcrumbLevel.label}}</span>
           </a>
         } @else {
           <a [routerLink]="breadcrumbLevel.href">
