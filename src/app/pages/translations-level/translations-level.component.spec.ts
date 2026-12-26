@@ -74,6 +74,15 @@ describe('TransaltionsLevelComponent', () => {
     expect(component.translations[0].values).toEqual(['Hello']);
   });
 
+  it('reopens the secondary language restored in LanguagesService', () => {
+    languagesService.setLanguages(['en-US', 'fr-FR']);
+    component.ngOnDestroy();
+    component = TestBed.runInInjectionContext(() => new TransaltionsLevelComponent());
+
+    expect(component.languages).toEqual(['en-US', 'fr-FR']);
+    expect(component.translations[0].values).toEqual(['Hello', 'Bonjour']);
+  });
+
   it('loads the secondary values and swaps the active pair in order', () => {
     component.onConfirmSecondLanguage({ languageCode: 'fr-FR' });
 

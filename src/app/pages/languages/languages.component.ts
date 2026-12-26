@@ -76,14 +76,14 @@ export class LanguagesComponent implements OnInit {
   openLanguage(languageCode: string) {
     const languageWasOpened = DataManagerService.findItem(this.settings.openedLanguages, languageCode, ItemType.Language);
     const savedLanguages = this.settings.lastEditedLanguages ?? [];
-    const shouldRestorePair = this.settings.keepLanguagesEdit && savedLanguages.includes(languageCode);
+    const shouldRestorePair = savedLanguages.includes(languageCode);
     const selectedLanguages = shouldRestorePair
       ? [languageCode, ...savedLanguages.filter(code => code !== languageCode)].slice(0, 2)
       : [languageCode];
     this.languagesService.setLanguages(selectedLanguages);
 
     this.languagesService.clearLevels();
-    if (this.settings.keepLanguagesEdit && (languageWasOpened || shouldRestorePair)) {
+    if (this.settings.keepLanguagesEdit) {
       this.languagesService.addLevels(this.settings.openedLevels);
     }
 

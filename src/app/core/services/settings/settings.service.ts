@@ -42,11 +42,13 @@ export class SettingsService {
         storedSettings.lastEditedLanguages ?? []
       );
 
-      const languagesToRestore = this.settings.keepLanguagesEdit && this.settings.lastEditedLanguages.length > 0
+      const languagesToRestore = this.settings.lastEditedLanguages.length > 0
         ? this.settings.lastEditedLanguages
         : this.settings.openedLanguages;
       this.languagesService.addLanguages(languagesToRestore);
-      this.languagesService.addLevels(this.settings.openedLevels);
+      if (this.settings.keepLanguagesEdit) {
+        this.languagesService.addLevels(this.settings.openedLevels);
+      }
 
       let customTranslationsPath = this.settings.customTranslationsPathEnabled && this.settings.customTranslationsPath ? this.settings.customTranslationsPath : '-1'
       this.dataAccessorService.updateAdvancedSettings(customTranslationsPath, this.settings.enableSortAscJson).subscribe({
