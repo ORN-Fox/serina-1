@@ -12,10 +12,18 @@
         &:last-child {
             margin-bottom: 0;
         }
+
+        .mdc-button {
+            margin-left: 1rem;
+        }
     }
 
     .flag {
-        height: 20px;
+        display: inline-block;
+        position: relative;
+        vertical-align: center;
+        height: 1rem;
+        width: auto;
     }
 
     // Shortcuts related
@@ -46,7 +54,6 @@
     .theming {
         .mdc-button {
             color: $white;
-            margin-left: 1rem;
         }
 
         .theme-deeppurple-amber-button {
