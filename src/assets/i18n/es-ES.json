@@ -155,10 +155,18 @@
         "es-ES": "Español",
         "fr-FR": "Francés"
       }
+    },
+    "translationLevel": {
+      "swap": {
+        "noLanguage": "Ninguno",
+        "primaryLanguage": "Idioma principal",
+        "secondLanguage": "Idioma secundario",
+        "switchLanguages": "Intercambiar idiomas"
+      }
     }
   },
   "menu": {
-    "listOfLanguages": "Lista de idiomas",
+    "languages": "Lista de idiomas",
     "preview": "JSON de idiomas",
     "serina": "Serina",
     "settings": "Parámetros"

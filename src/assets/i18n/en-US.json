@@ -46,6 +46,14 @@
         "version": "Release",
         "licenceAndDownload": "Serina is Open Source software licensed under MIT, it can be downloaded for free at"
       }
+    },
+    "translationLevel": {
+      "swap": {
+        "noLanguage": "None",
+        "primaryLanguage": "Main language",
+        "secondLanguage": "Secondary language",
+        "switchLanguages": "Swap languages"
+      }
     }
   },
   "commons": {

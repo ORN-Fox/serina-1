@@ -46,6 +46,14 @@
         "version": "Version",
         "licenceAndDownload": "Sérina est un logiciel Open Source sous licence MIT, il peut être téléchargé gratuitement à"
       }
+    },
+    "translationLevel": {
+      "swap": {
+        "noLanguage": "Aucune",
+        "primaryLanguage": "Langue principale",
+        "secondLanguage": "Langue secondaire",
+        "switchLanguages": "Intervertir les langues"
+      }
     }
   },
   "commons": {
