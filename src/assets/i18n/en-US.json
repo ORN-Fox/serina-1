@@ -10,8 +10,6 @@
       "addLanguage": "Add new language",
       "noLanguage": "No language"
     },
-    "jsonOfLanguages": {
-    },
     "settings": {
       "basic": {
         "title": "Basic settings",
