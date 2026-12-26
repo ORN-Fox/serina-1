@@ -31,13 +31,13 @@
   </cdk-virtual-scroll-viewport> -->
 
   @if (settings.shouldDisplayLanguageInListFormat()) {
-    <mat-list>
+    <mat-action-list>
       @for (language of languages; track language) {
         <mat-list-item class="language-item" (click)="openLanguage(language.code)">
-          <img matListItemIcon [src]="language.getFlagSrc()" alt="Flag {{language.code}}" class="flag"/> <span>{{language.code}}</span>
+          <img matListItemIcon [src]="language.getFlagSrc()" alt="Flag {{language.code}}" class="flag"/>
           <p matListItemTitle>{{language.code | translate}}</p>
           <p matListItemLine>{{language.nbTranslations}} {{'commons.translation' + (language.nbTranslations > 1 ? 's' : '') | translate | lowercase}}</p>
-          <div>
+          <div matListItemMeta class="language-item-actions">
             <app-btn-download-language [languageCode]="language.code"></app-btn-download-language>
             <button mat-icon-button color="warn" (click)="deleteLanguage($event, language.code)" matTooltip="{{'commons.actions.delete' | translate}}" matTooltipPosition="below">
               <mat-icon>delete_outline</mat-icon>
@@ -45,7 +45,7 @@
           </div>
         </mat-list-item>
       }
-    </mat-list>
+    </mat-action-list>
   }
 
   @if (languageCodes.length == 0) {

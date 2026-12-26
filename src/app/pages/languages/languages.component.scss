@@ -8,7 +8,7 @@
   }
 
   .languages-list-container {
-    .language-item {
+    mat-card.language-item {
       margin-bottom: 2rem;
 
       .flag {
@@ -16,9 +16,7 @@
         height: 100%;
         margin: 1rem;
       }
-    }
 
-    mat-card.language-item {
       mat-card-title {
         display: flex;
         justify-content: space-between;
@@ -30,6 +28,18 @@
         button {
           margin-left: 1rem;
         }
+      }
+    }
+
+    mat-list-item.language-item {
+      .flag {
+        height: 100%;
+        width: 2rem;
+        margin: auto 2rem auto 1rem;
+      }
+
+      .language-item-actions {
+        margin-top: .8rem;
       }
     }
   }
