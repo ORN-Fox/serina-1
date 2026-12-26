@@ -1,6 +1,6 @@
 import { Component, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { TranslateService, Translation } from '@ngx-translate/core';
+import { TranslateService } from '@ngx-translate/core';
 import JSONFormatter from "json-formatter-js";
 
 import { DataAccessorService } from '@core/services/data-accessor/data-accessor.service';
@@ -57,7 +57,8 @@ export class PreviewComponent implements OnInit {
       next: (translations: JSON) => {
         this.selectedLanguageTranslations = translations;
 
-        const formatter = new JSONFormatter(this.selectedLanguageTranslations, 2);
+        const NB_SPACE = 2;
+        const formatter = new JSONFormatter(this.selectedLanguageTranslations, NB_SPACE);
 
         let previewElement = document.getElementById('jsonFormatterPreview');
         if (previewElement) {
