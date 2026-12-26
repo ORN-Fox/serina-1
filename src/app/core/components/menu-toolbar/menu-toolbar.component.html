@@ -12,7 +12,7 @@
           </a>
         } @else {
           <a [routerLink]="breadcrumbLevel.href">
-            <span>{{breadcrumbLevel.label | translate}}</span>
+            <span>{{("menu." + breadcrumbLevel.label.toLocaleLowerCase()) | translate}}</span>
           </a>
         }
       }

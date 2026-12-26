@@ -159,9 +159,9 @@
       }
     }
   },
-  "sideMenu": {
-    "jsonOfLanguages": "JSON de idiomas",
+  "menu": {
     "listOfLanguages": "Lista de idiomas",
+    "preview": "JSON de idiomas",
     "serina": "Serina",
     "settings": "Parámetros"
   }

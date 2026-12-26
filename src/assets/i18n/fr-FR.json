@@ -1,9 +1,9 @@
 {
-  "sideMenu": {
+  "menu": {
+    "languages": "Liste des langues",
+    "preview": "JSON des langues",
     "serina": "Sérina",
-    "listOfLanguages": "Liste des langues",
-    "settings": "Paramètres",
-    "jsonOfLanguages": "JSON des langues"
+    "settings": "Paramètres"
   },
   "pages": {
     "hub": {
