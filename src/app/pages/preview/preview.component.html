@@ -1,5 +1,5 @@
 <div class="preview">
-  <div class="languages-list-container">
+  <mat-card class="languages-list-container">
     <mat-action-list>
       @for (language of languages; track language) {
         <mat-list-item (click)="previewLanguage(language.code)">
@@ -22,7 +22,7 @@
       [existingLanguageCodes]="languageCodes"
       (LanguageFileUploadComponentDidUploadEvent)="getLanguages()"
     ></app-language-file-upload>
-  </div>
+  </mat-card>
 
   <div class="preview-language-container">
     <mat-card>
