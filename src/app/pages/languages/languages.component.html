@@ -1,52 +1,60 @@
 <div class="hub">
   <div class="languages-list-container">
-    <!-- <cdk-virtual-scroll-viewport *ngIf="settings.shouldDisplayLanguageInCardFormat()" itemSize="50">
-    <div *cdkVirtualFor="let language of languages" class="language-item"> -->
-      @if (settings.shouldDisplayLanguageInCardFormat()) {
-        @for (language of languages; track language) {
+    <cdk-virtual-scroll-viewport
+      [itemSize]="settings.shouldDisplayLanguageInCardFormat() ? 220 : 56"
+      class="languages-viewport"
+    >
+      <div
+        *cdkVirtualFor="let language of languages"
+        class="language-item-wrapper"
+        [class.card-format]="settings.shouldDisplayLanguageInCardFormat()"
+        [class.list-format]="settings.shouldDisplayLanguageInListFormat()"
+      >
+        
+        @if (settings.shouldDisplayLanguageInCardFormat()) {
           <mat-card class="language-item">
             <mat-card-title>
               <mat-card-header>
                 <mat-card-title>{{'commons.translation' | translate}} : {{language.code}}</mat-card-title>
                 <mat-card-subtitle>{{'commons.format' | translate}} : i18n (.json)</mat-card-subtitle>
-                <mat-card-subtitle>{{language.nbTranslations}} {{'commons.translation' + (language.nbTranslations > 1 ? 's' : '') | translate | lowercase}}</mat-card-subtitle>
+                <mat-card-subtitle>{{language.nbTranslations}} {{'commons.translation' + (language.nbTranslations > 1 ? 's' : '')
+                  | translate | lowercase}}</mat-card-subtitle>
               </mat-card-header>
               <img mat-card-image mat-card-sm-image [src]="language.getFlagSrc()" alt="Flag {{language.code}}" class="flag" />
             </mat-card-title>
             <mat-card-actions layout="row">
               <app-btn-download-language [languageCode]="language.code"></app-btn-download-language>
               <div>
-                <button mat-raised-button color="primary" (click)="openLanguage(language.code)" matTooltip="{{'commons.actions.edit' | translate}}" matTooltipPosition="below">
+                <button mat-raised-button color="primary" (click)="openLanguage(language.code)"
+                  matTooltip="{{'commons.actions.edit' | translate}}" matTooltipPosition="below">
                   <mat-icon>edit</mat-icon> {{'commons.actions.edit' | translate}}
                 </button>
-                <button mat-raised-button color="warn" (click)="deleteLanguage($event, language.code)" matTooltip="{{'commons.actions.delete' | translate}}" matTooltipPosition="below">
+                <button mat-raised-button color="warn" (click)="deleteLanguage($event, language.code)"
+                  matTooltip="{{'commons.actions.delete' | translate}}" matTooltipPosition="below">
                   <mat-icon>delete_outline</mat-icon> {{'commons.actions.delete' | translate}}
                 </button>
               </div>
             </mat-card-actions>
           </mat-card>
         }
-      }
-    <!-- </div>
-  </cdk-virtual-scroll-viewport> -->
 
-  @if (settings.shouldDisplayLanguageInListFormat()) {
-    <mat-action-list>
-      @for (language of languages; track language) {
-        <mat-list-item class="language-item" (click)="openLanguage(language.code)">
-          <img matListItemIcon [src]="language.getFlagSrc()" alt="Flag {{language.code}}" class="flag"/>
-          <p matListItemTitle>{{language.code | translate}}</p>
-          <p matListItemLine>{{language.nbTranslations}} {{'commons.translation' + (language.nbTranslations > 1 ? 's' : '') | translate | lowercase}}</p>
-          <div matListItemMeta class="language-item-actions">
-            <app-btn-download-language [languageCode]="language.code"></app-btn-download-language>
-            <button mat-icon-button color="warn" (click)="deleteLanguage($event, language.code)" matTooltip="{{'commons.actions.delete' | translate}}" matTooltipPosition="below">
-              <mat-icon>delete_outline</mat-icon>
-            </button>
-          </div>
-        </mat-list-item>
-      }
-    </mat-action-list>
-  }
+        @if (settings.shouldDisplayLanguageInListFormat()) {
+          <mat-action-list>
+            <mat-list-item class="language-item" (click)="openLanguage(language.code)">
+              <img matListItemIcon [src]="language.getFlagSrc()" alt="Flag {{language.code}}" class="flag"/>
+              <p matListItemTitle>{{language.code | translate}}</p>
+              <p matListItemLine>{{language.nbTranslations}} {{'commons.translation' + (language.nbTranslations > 1 ? 's' : '') | translate | lowercase}}</p>
+              <div matListItemMeta class="language-item-actions">
+                <app-btn-download-language [languageCode]="language.code"></app-btn-download-language>
+                <button mat-icon-button color="warn" (click)="deleteLanguage($event, language.code)" matTooltip="{{'commons.actions.delete' | translate}}" matTooltipPosition="below">
+                  <mat-icon>delete_outline</mat-icon>
+                </button>
+              </div>
+            </mat-list-item>
+          </mat-action-list>
+        }
+      </div>
+    </cdk-virtual-scroll-viewport>
 
   @if (languageCodes.length == 0) {
     <app-message-no-language></app-message-no-language>

@@ -8,12 +8,34 @@
   }
 
   .languages-list-container {
+    min-height: 0;
+
+    .languages-viewport {
+      height: 100%;
+      width: 100%;
+    }
+
+    .language-item-wrapper {
+      box-sizing: border-box;
+
+      &.card-format {
+        height: 180px;
+        padding-bottom: 16px;
+      }
+
+      &.list-format {
+        height: 56px;
+      }
+    }
+
     mat-card.language-item {
-      margin-bottom: 2rem;
+      box-sizing: border-box;
+      height: 100%;
 
       .flag {
         box-shadow: 0px 2px 1px -1px rgba(0, 0, 0, 0.2), 0px 1px 1px 0px rgba(0, 0, 0, 0.14), 0px 1px 3px 0px rgba(0, 0, 0, 0.12);
-        height: 100%;
+        width: 5.6rem;
+        height: auto;
         margin: 1rem;
       }
 
